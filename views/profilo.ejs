@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= titolo %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet"> 
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans&display=swap" rel="stylesheet"> 
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+  <%- include('partials/navbar') %> 
+
+  <div class="container-fluid flex-grow-1 d-flex flex-column">
+    <div class="row flex-grow-1">
+
+      <nav class="col-md-3 col-lg-2 sidebar">
+        <div class="list-group" id="list-tab" role="tablist">  
+          <a class="list-group-item list-group-item-action active" data-bs-toggle="list" href="#list-info">Informazioni</a>
+          <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#list-recipes">Le mie ricette</a>
+          <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#list-favorites">Preferiti</a>
+        </div>
+      </nav>
+
+      <main class="col-md-9 col-lg-10 content py-4">
+        <div class="tab-content"> 
+          
+          <div class="tab-pane fade show active" id="list-info">
+            <h1>Informazioni <i class="bi bi-person-fill"></i></h1>
+            <p><strong>Username:</strong> <%= user.username %></p>
+            <p><strong>Nome:</strong> <%= user.nome %></p>
+            <p><strong>Cognome:</strong> <%= user.cognome %></p>
+            <p><strong>Email:</strong> <%= user.email %></p>
+            <p><strong>Ruolo:</strong> <%= user.ruolo %></p>
+
+            <div style="margin-top: 20px;">
+              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                Modifica Profilo
+              </button>
+              <form action="/logout" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-danger" style="margin-left: 10px;">Logout</button>
+              </form>
+            </div>
+          </div>
+
+         <div class="tab-pane fade" id="list-recipes">
+            <h1>Le mie ricette <i class="bi bi-egg-fried"></i></h1>
+            <div class="list-group">
+              <% if (recipes && recipes.length > 0) { %>
+                <% recipes.forEach(r => { %>
+                  
+                  <div class="list-group-item list-group-item-action d-flex align-items-center justify-content-between">
+                    
+                    <a href="/ricetta/<%= r.id %>" class="d-flex align-items-center text-dark text-decoration-none flex-grow-1">
+                      <img src="/images/<%= r.immagine %>" alt="<%= r.titolo %>" class="me-3 rounded" style="width: 80px; height: 80px; object-fit: cover;">
+                      <%= r.titolo %>
+                    </a>
+
+                    <form action="/ricetta/<%= r.id %>/elimina" method="POST" class="mb-0 ms-3" onsubmit="return confirm('Sei sicuro di voler eliminare questa ricetta?');">
+                      <button type="submit" class="btn btn-danger btn-sm">
+                        Elimina
+                      </button>
+                    </form>
+
+                  </div>
+
+                <% }) %>
+              <% } else { %>
+                <p class="text-muted">Nessuna ricetta ancora creata.</p>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="list-favorites">
+            <h1>Preferiti <i class="bi bi-suit-heart-fill"></i></h1>
+            <div class="list-group">
+              <% if (favorites && favorites.length > 0) { %>
+                <% favorites.forEach(f => { %>
+                  <div class="list-group-item d-flex align-items-center justify-content-between">
+                    <a href="/ricetta/<%= f.id %>" class="d-flex align-items-center text-dark text-decoration-none">
+                      <img src="/images/<%= f.immagine %>" alt="<%= f.titolo %>" class="me-3 rounded" style="width: 80px; height: 80px; object-fit: cover;">
+                      <%= f.titolo %>
+                    </a>
+                    <form action="/ricetta/<%= f.id %>/unfavorite" method="POST" class="mb-0">
+                      <input type="hidden" name="fromProfile" value="true">
+                      <button type="submit" class="btn btn-outline-danger btn-sm">
+                        ❤️ Rimuovi
+                      </button>
+                    </form>
+                  </div>
+                <% }) %>
+              <% } else { %>
+                <p class="text-muted">Nessun preferito ancora.</p>
+              <% } %>
+            </div>
+          </div>
+
+        </div> </main> </div> </div> <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content transparent-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="editProfileModalLabel">Modifica Profilo</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        
+        <div class="modal-body">
+          <form id="editProfileForm" action="/profilo/modifica" method="POST">
+            <div class="mb-3">
+              <label for="username" class="form-label">Username</label>
+              <input type="text" class="form-control" id="username" value="<%= user.username %>" disabled readonly>
+              <small class="text-muted">L'username non può essere modificato.</small>
+            </div>
+            <div class="mb-3">
+              <label for="nome" class="form-label">Nome</label>
+              <input type="text" class="form-control" id="nome" name="nome" value="<%= user.nome %>" required>
+            </div>
+            <div class="mb-3">
+              <label for="cognome" class="form-label">Cognome</label>
+              <input type="text" class="form-control" id="cognome" name="cognome" value="<%= user.cognome %>" required>
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input type="email" class="form-control" id="email" name="email" value="<%= user.email %>" required>
+            </div>
+          </form>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+          <button type="submit" form="editProfileForm" class="btn btn-primary">Salva modifiche</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%- include('partials/footer') %>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const hash = window.location.hash;
+      if(hash) {
+        const tabTriggerEl = document.querySelector(`.list-group a[href="${hash}"]`);
+        if(tabTriggerEl && typeof bootstrap !== 'undefined') {
+          const tab = new bootstrap.Tab(tabTriggerEl);
+          tab.show();
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>

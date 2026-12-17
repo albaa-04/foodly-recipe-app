@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= titolo %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet"> 
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans&display=swap" rel="stylesheet"> 
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <%- include('partials/navbar') %>
+
+<div class="container my-5">
+  <a href="/" class="btn btn-outline-secondary mb-4">
+    <i class="bi bi-arrow-left"></i> Torna alla Homepage
+  </a>
+
+    <div class="row">
+      <div class="col-md-6 mb-3 mb-md-0">
+        <img src="/images/<%= ricetta.immagine %>" class="recipe-image-adaptive" alt="<%= ricetta.titolo %>">
+      </div>
+
+      <div class="col-md-6">
+        <h1 class="mb-3"><%= ricetta.titolo %></h1>
+
+        <% if (user && userFavorites && userFavorites.includes(ricetta.id)) { %>
+          <form action="/ricetta/<%= ricetta.id %>/unfavorite" method="POST" class="mb-3">
+            <button type="submit" class="btn btn-outline-danger">
+              ❤️ Rimuovi dai preferiti
+            </button>
+          </form>
+        <% } else if (user) { %>
+          <form action="/ricetta/<%= ricetta.id %>/favorite" method="POST" class="mb-3">
+            <button type="submit" class="btn btn-outline-primary">
+              🤍 Aggiungi ai preferiti
+            </button>
+          </form>
+        <% } %>
+
+        <% if (user && user.ruolo === 'admin') { %>
+  <form action="/ricetta/<%= ricetta.id %>/elimina" method="POST" onsubmit="return confirm('Sei sicuro?');">
+    <button type="submit" class="btn btn-danger">Elimina Ricetta</button>
+  </form>
+<% } %>
+
+        <h3 class="mt-4">Ingredienti</h3>
+        <ul>
+          <% ricetta.ingredienti.split(',').forEach(ingrediente => { %>
+            <li><%= ingrediente.trim() %></li>
+          <% }) %>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="my-5">
+
+    <div class="mt-5">
+      <h3>Preparazione</h3>
+      <p style="white-space: pre-line;"><%= ricetta.istruzioni %></p>
+    </div>
+
+    <div class="row mt-5">
+      <div class="col-md-8">
+        <h3>Commenti</h3>
+        <div class="comments-list">
+          <% if (commenti && commenti.length > 0) { %>
+            <% commenti.forEach(c => { %>
+              <div class="comment mb-3 p-2 border rounded d-flex justify-content-between align-items-center">
+                <div>
+                  <strong><%= c.username %>:</strong> <%= c.testo %>
+                </div>
+
+             <% if (user && user.ruolo === 'admin') { %>
+  <form action="/commento/<%= c.id %>/elimina" method="POST" class="mb-0" onsubmit="return confirm('Sei sicuro di eliminare il commento?');">
+    <button type="submit" class="btn btn-sm btn-danger">Elimina</button>
+  </form>
+<% } %>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <p class="text-muted">Nessun commento ancora.</p>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <% if (user) { %>
+          <div class="add-comment card p-3 border">
+            <h5>Aggiungi un commento</h5>
+            <form action="/ricetta/<%= ricetta.id %>/commenta" method="POST">
+              <div class="mb-3">
+                <textarea class="form-control" name="testo" rows="3" placeholder="Scrivi il tuo commento..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-outline-secondary w-100">Aggiungi Commento</button>
+            </form>
+          </div>
+        <% } else { %>
+          <p class="text-muted">Devi essere loggato per commentare.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <%- include('partials/footer') %>
+</body>
+</html>
